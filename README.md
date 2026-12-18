@@ -67,3 +67,18 @@ Projet pratique en cours de documentation et de valorisation technique.
 
 **Auteur :** Paul Kalamba  
 **Projet :** AFRITECH – Enterprise Network
+
+## Documentation technique
+
+La documentation du projet est organisée par domaine :
+
+| Dossier | Contenu |
+|---|---|
+| `01-Aperçu-du-projet/` | Description et objectifs du projet |
+| `02-Architecture-reseau/` | Topologie, plan d'adressage et VLAN |
+| `03-Configurations/` | Routage OSPF et routage inter-VLAN |
+| `04-Services-reseau/` | DNS, DHCP, administration et supervision |
+| `05-Securite/` | NAT et listes de contrôle d'accès (ACL) |
+| `06-Tests-validation/` | Bilan des tests et validations |
+
+Consultez ces dossiers pour découvrir les choix techniques, les configurations et les résultats des tests.
