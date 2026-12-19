@@ -82,3 +82,17 @@ La documentation du projet est organisée par domaine :
 | `06-Tests-validation/` | Bilan des tests et validations |
 
 Consultez ces dossiers pour découvrir les choix techniques, les configurations et les résultats des tests.
+
+## Aperçu visuel de l'infrastructure
+
+### Topologie logique
+
+Vue d'ensemble de l'architecture réseau multisite AFRITECH : Kinshasa, Lubumbashi et Goma.
+
+![Topologie logique AFRITECH](07-Captures/AFRITECH-topologie-logique.png)
+
+### Architecture physique
+
+Organisation physique des équipements dans Packet Tracer : rack, serveurs, routeurs, commutateurs et câblage.
+
+![Topologie physique AFRITECH](07-Captures/AFRITECH-topologie-physique.png)
