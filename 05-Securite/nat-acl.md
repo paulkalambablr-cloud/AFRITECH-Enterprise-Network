@@ -124,3 +124,17 @@ La commande `show ip nat translations` a confirmé la traduction de l'adresse pr
 Le fonctionnement du NAT/PAT est validé pour le poste ADMIN de Kinshasa vers la destination externe simulée.
 
 La validation depuis les postes des sites de Lubumbashi et Goma reste à effectuer.
+
+### Validation du NAT/PAT centralisé
+
+Le NAT/PAT est centralisé sur le routeur R-KINSHASA. Les tests ont été effectués depuis un poste ADMIN de chacun des trois sites.
+
+| Site | Adresse IP locale | Adresse publique traduite | Destination testée | Résultat |
+|---|---|---|---|---|
+| Kinshasa | 10.10.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
+| Lubumbashi | 10.20.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
+| Goma | 10.30.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
+
+Les traductions dynamiques ont été vérifiées sur R-KINSHASA avec la commande `show ip nat translations`.
+
+**Limite du test :** la validation concerne un poste ADMIN par site et une destination externe simulée. Elle ne constitue pas une validation de tous les VLAN ni un accès à Internet réel.
