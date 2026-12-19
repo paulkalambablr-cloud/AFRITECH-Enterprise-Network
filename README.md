@@ -44,7 +44,7 @@ Les services réseau sont centralisés au site de Kinshasa. Des mécanismes de c
 
 Les configurations et les tests sont documentés progressivement afin de distinguer les fonctionnalités configurées de celles effectivement validées.
 
-- Configuration et validation du NAT/PAT (overload) pour l'accès au réseau externe simulé, avec vérification des traductions dynamiques.
+- Configuration et validation du NAT/PAT centralisé (overload) sur R-KINSHASA, avec tests depuis un poste ADMIN de chacun des trois sites et vérification des traductions dynamiques.
 
 ## 5. Environnement de travail
 
