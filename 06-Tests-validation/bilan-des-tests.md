@@ -96,10 +96,10 @@ Les résultats sont documentés progressivement afin de présenter un état tech
 
 | Test | Résultat | État |
 |---|---|---|
-| Connectivité PC ADMIN → réseau externe simulé | 4/4 paquets reçus | Validé |
-| Traduction NAT de 10.10.10.100 vers 200.10.10.1 | 4 traductions ICMP observées | Validé |
-| Sélection des réseaux par l'ACL 10 | Trois réseaux de sites configurés | Validé |
-| NAT depuis Lubumbashi | Test non effectué | En attente |
-| NAT depuis Goma | Test non effectué | En attente |
+| Site | Poste testé | Adresse IP | Accès externe simulé | Traduction NAT/PAT | Résultat |
+|---|---|---|---|---|---|
+| Kinshasa | PC ADMIN | 10.10.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Lubumbashi | PC ADMIN | 10.20.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Goma | PC ADMIN | 10.30.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
 
-**Conclusion :** le mécanisme NAT/PAT est opérationnel pour un poste du VLAN ADMIN de Kinshasa vers le réseau externe simulé `203.0.113.0/24`. La validation depuis les deux autres sites reste à effectuer.
+**Bilan :** Le NAT/PAT centralisé sur R-KINSHASA a été testé avec succès depuis un poste ADMIN de chacun des trois sites. Les traductions dynamiques ont été vérifiées sur le routeur central. Les tests portent sur les postes ADMIN uniquement et sur une destination externe simulée.
