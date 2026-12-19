@@ -1,140 +1,137 @@
-# AFRITECH – NAT et listes de contrôle d'accès (ACL)
+# AFRITECH – Sécurité réseau : NAT/PAT et ACL
 
-## 1. Objectif
+## 1. Présentation
 
-Le projet AFRITECH utilise des mécanismes de traduction d'adresses et de filtrage afin de contrôler les communications réseau et de permettre l'accès aux réseaux externes.
+La sécurité réseau du projet AFRITECH repose notamment sur deux mécanismes :
 
-Deux mécanismes sont documentés :
-- NAT : Network Address Translation.
-- ACL : Access Control List.
+- Le NAT/PAT centralisé, qui permet aux réseaux privés des trois sites de partager une adresse IPv4 publique simulée pour accéder à un réseau externe.
+- Les ACL (Access Control Lists), qui contrôlent les flux autorisés ou interdits entre les réseaux et contribuent à isoler le réseau WIFI-GUEST des ressources internes.
 
-## 2. NAT – Traduction d'adresses réseau
+Le routage du trafic externe est centralisé sur le routeur R-KINSHASA.
 
-Le NAT permet de traduire les adresses IP privées afin de faciliter l'accès aux réseaux externes.
+## 2. Architecture NAT/PAT
 
-Dans AFRITECH, le NAT est configuré sur les routeurs pour permettre aux réseaux internes des différents sites d'accéder à Internet.
+Le NAT/PAT est configuré sur R-KINSHASA.
 
-### Objectifs
+- Interface externe : `GigabitEthernet0/1`
+- Adresse externe : `200.10.10.1`
+- Réseaux internes concernés :
+  - Kinshasa : `10.10.0.0/16`
+  - Lubumbashi : `10.20.0.0/16`
+  - Goma : `10.30.0.0/16`
 
-- Traduire les adresses IPv4 privées.
-- Permettre la communication avec les réseaux externes.
-- Contrôler les interfaces internes et externes concernées par la traduction.
+Les interfaces des réseaux internes et les liaisons WAN sont configurées en `ip nat inside`. L'interface externe est configurée en `ip nat outside`.
 
-### Vérifications
+## 3. Configuration NAT/PAT
 
-Les tests de connectivité permettent de vérifier l'accès aux réseaux externes depuis les différents sites.
-
-## 3. ACL – Contrôle des accès
-
-Les ACL permettent de filtrer le trafic réseau selon des critères définis, notamment :
-- Les adresses IP sources.
-- Les adresses IP de destination.
-- Les protocoles.
-- Les ports concernés.
-
-Dans AFRITECH, les ACL sont utilisées pour renforcer la séparation entre les réseaux internes et le réseau invité.
-
-## 4. Protection du réseau invité
-
-Le VLAN 120 (WIFI-GUEST) est soumis à des restrictions afin de limiter l'accès aux ressources internes de l'entreprise.
-
-Des ACL IPv4 et IPv6 sont configurées sur les trois sites.
-
-Les tests de filtrage du trafic invité ont été effectués afin de vérifier l'application des restrictions prévues.
-
-## 5. Vérifications techniques
-
-| Commande | Utilité |
-|---|---|
-| `show access-lists` | Afficher les ACL configurées |
-| `show ip interface` | Examiner les interfaces et leurs paramètres |
-| `show ip nat translations` | Afficher les traductions NAT |
-| `show ip nat statistics` | Consulter les statistiques NAT |
-| `show running-config` | Examiner la configuration active |
-
-## 6. Tests de validation
-
-Les vérifications portent sur :
-
-- La connectivité Internet depuis les trois sites.
-- La traduction des adresses IPv4 par NAT.
-- Le filtrage du trafic IPv4 du réseau invité.
-- Le filtrage du trafic IPv6 du réseau invité.
-- La limitation des communications non autorisées vers les ressources internes.
-
-## 7. Résultats
-
-Les tests de connectivité Internet ont été effectués depuis les trois sites.
-
-Les restrictions ACL IPv4 et IPv6 du réseau invité ont également été configurées et testées sur les trois sites.
-
-Les résultats détaillés et les captures des commandes seront ajoutés dans la documentation des tests.
-
-**Projet :** AFRITECH – Enterprise Network  
-**Auteur :** Paul Kalamba
-
-## Validation du NAT/PAT
-
-### Objectif
-
-Permettre aux équipements des trois sites AFRITECH d'accéder au réseau externe simulé en utilisant l'adresse WAN du routeur de Kinshasa.
-
-### Configuration NAT/PAT
-
-Le routeur R-KINSHASA utilise le mécanisme PAT (*Port Address Translation*) avec surcharge (`overload`).
+### 3.1. ACL de sélection des réseaux internes
 
 ```cisco
 access-list 10 permit 10.10.0.0 0.0.255.255
 access-list 10 permit 10.20.0.0 0.0.255.255
 access-list 10 permit 10.30.0.0 0.0.255.255
+```
 
-interface GigabitEthernet0/1
- ip nat outside
+Cette ACL standard sélectionne les trois plages IPv4 privées des sites AFRITECH.
 
-! Interfaces internes : VLAN et liaisons intersites
-! Elles sont configurées avec ip nat inside
+### 3.2. Activation du NAT/PAT avec surcharge
 
+```cisco
 ip nat inside source list 10 interface GigabitEthernet0/1 overload
 ```
 
-### Résultats des tests
+Le mot-clé `overload` active le PAT. Plusieurs équipements peuvent ainsi partager l'adresse de l'interface externe, grâce à la différenciation des traductions par les identifiants de connexion.
 
-Le test a été réalisé depuis un poste du VLAN ADMIN de Kinshasa.
+### 3.3. Vérification
 
-| Élément | Résultat |
-|---|---|
-| Adresse IPv4 du PC | 10.10.10.100 |
-| Passerelle par défaut | 10.10.10.1 |
-| Adresse WAN du routeur | 200.10.10.1 |
-| Destination externe simulée | 203.0.113.1 |
-| Connectivité ICMP | 4 paquets reçus sur 4 |
-| Traductions PAT observées | 4 entrées ICMP |
+Commande utilisée :
 
-La commande `show ip nat translations` a confirmé la traduction de l'adresse privée `10.10.10.100` en adresse globale `200.10.10.1`.
+```cisco
+show ip nat translations
+```
 
-### Vérifications effectuées
+Cette commande permet de consulter les traductions dynamiques et de vérifier les adresses locales et globales utilisées.
 
-- `show access-lists 10` : vérification des réseaux sélectionnés.
-- `show ip nat statistics` : consultation des compteurs NAT.
-- `show ip nat translations` : observation des traductions dynamiques.
-- `ping 203.0.113.1` : test de connectivité vers le réseau externe simulé.
+## 4. Validation du NAT/PAT
 
-### État de validation
+Les tests ont été réalisés depuis dix équipements répartis sur les trois sites.
 
-Le fonctionnement du NAT/PAT est validé pour le poste ADMIN de Kinshasa vers la destination externe simulée.
+| Site | VLAN | Équipement testé | Adresse IP locale | Adresse NAT globale | Résultat |
+|---|---|---|---|---|---|
+| Kinshasa | 10 – ADMIN | PC ADMIN | 10.10.10.100 | 200.10.10.1 | Validé |
+| Kinshasa | 30 – SERVERS | Serveur | 10.10.30.11 | 200.10.10.1 | Validé |
+| Kinshasa | 60 – USERS | PC USERS | 10.10.60.104 | 200.10.10.1 | Validé |
+| Kinshasa | 120 – WIFI-GUEST | Client Wi-Fi | 10.10.120.100 | 200.10.10.1 | Validé |
+| Lubumbashi | 10 – ADMIN | PC ADMIN | 10.20.10.100 | 200.10.10.1 | Validé |
+| Lubumbashi | 60 – USERS | PC USERS | 10.20.60.100 | 200.10.10.1 | Validé |
+| Lubumbashi | 120 – WIFI-GUEST | Client Wi-Fi | 10.20.120.100 | 200.10.10.1 | Validé |
+| Goma | 10 – ADMIN | PC ADMIN | 10.30.10.100 | 200.10.10.1 | Validé |
+| Goma | 60 – USERS | PC USERS | 10.30.60.100 | 200.10.10.1 | Validé |
+| Goma | 120 – WIFI-GUEST | Client Wi-Fi | 10.30.120.100 | 200.10.10.1 | Validé |
 
-La validation depuis les postes des sites de Lubumbashi et Goma reste à effectuer.
+La destination externe utilisée pour les tests est `203.0.113.1`, un équipement simulé dans Packet Tracer.
 
-### Validation du NAT/PAT centralisé
+**Résultat :** les traductions dynamiques ont été observées sur R-KINSHASA pour les dix équipements. Ils partagent l'adresse NAT globale `200.10.10.1`.
 
-Le NAT/PAT est centralisé sur le routeur R-KINSHASA. Les tests ont été effectués depuis un poste ADMIN de chacun des trois sites.
+**Limite :** ces tests valident le fonctionnement du NAT/PAT vers une destination externe simulée. Ils ne démontrent pas un accès à Internet réel. Les VLAN MANAGEMENT et PRINTERS ne sont pas inclus dans les tests.
 
-| Site | Adresse IP locale | Adresse publique traduite | Destination testée | Résultat |
-|---|---|---|---|---|
-| Kinshasa | 10.10.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
-| Lubumbashi | 10.20.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
-| Goma | 10.30.10.100 | 200.10.10.1 | 203.0.113.1 | Validé |
+## 5. ACL – Contrôle des accès réseau
 
-Les traductions dynamiques ont été vérifiées sur R-KINSHASA avec la commande `show ip nat translations`.
+Les ACL (Access Control Lists) permettent de filtrer les paquets selon des critères tels que les adresses IP sources et destinations, les protocoles et les ports.
 
-**Limite du test :** la validation concerne un poste ADMIN par site et une destination externe simulée. Elle ne constitue pas une validation de tous les VLAN ni un accès à Internet réel.
+Dans AFRITECH, elles sont notamment utilisées pour contrôler les communications du réseau WIFI-GUEST.
+
+### 5.1. Objectif de sécurité du VLAN WIFI-GUEST
+
+Le réseau WIFI-GUEST est destiné aux clients invités.
+
+La politique appliquée vise à :
+
+- Empêcher les clients invités d'accéder aux ressources des réseaux internes.
+- Limiter les communications entre le réseau invité et les autres VLAN.
+- Maintenir les flux externes autorisés par la politique réseau.
+
+Cette séparation réduit les risques d'accès non autorisé aux ressources internes de l'entreprise.
+
+### 5.2. Validation des ACL WIFI-GUEST
+
+Les ACL du réseau WIFI-GUEST ont été testées sur les trois sites :
+
+- Kinshasa
+- Lubumbashi
+- Goma
+
+Les résultats obtenus correspondent à la politique de sécurité attendue : les clients invités ne peuvent pas accéder aux ressources internes.
+
+À Kinshasa, le test vers le serveur `10.10.30.11` a confirmé le blocage. Le test vers la destination externe simulée `203.0.113.1` a réussi.
+
+Les vérifications réalisées à Lubumbashi et Goma ont également donné le résultat attendu.
+
+**Limite :** les tests valident les flux vérifiés dans le laboratoire Packet Tracer. Ils ne constituent pas un audit exhaustif de toutes les règles ACL ni une évaluation complète de la sécurité réseau.
+
+## 6. Périmètre des validations
+
+Les éléments suivants ont été validés :
+
+- NAT/PAT centralisé sur R-KINSHASA.
+- Traductions dynamiques pour dix équipements.
+- Partage de l'adresse NAT globale entre les trois sites.
+- Isolation du réseau WIFI-GUEST vis-à-vis des ressources internes.
+- Vérification des flux testés dans Packet Tracer.
+
+Les éléments suivants restent à approfondir :
+
+- Audit détaillé de l'ensemble des règles ACL IPv4 et IPv6.
+- Tests complémentaires des flux DNS du réseau invité.
+- Validation d'un accès Internet réel dans une infrastructure connectée.
+
+## 7. Conclusion
+
+La mise en œuvre du NAT/PAT centralisé et des ACL contribue à la protection et au contrôle des communications dans l'infrastructure multisite AFRITECH.
+
+Les tests réalisés permettent de vérifier le partage de l'adresse externe simulée entre plusieurs équipements ainsi que l'isolation du réseau WIFI-GUEST.
+
+Les résultats et les limites des validations sont documentés afin de conserver une présentation technique transparente et vérifiable.
+
+**Projet :** AFRITECH – Enterprise Network  
+**Auteur :** Paul Kalamba
