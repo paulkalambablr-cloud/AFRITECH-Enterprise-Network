@@ -1,107 +1,40 @@
 # AFRITECH – Bilan des tests et validations
 
-## 1. Objectif
+## 1. Validation du routage IPv4
 
-Ce document présente les principaux tests réalisés dans le cadre du projet AFRITECH – Infrastructure réseau d'entreprise multisite.
+Les vérifications effectuées sur les routeurs confirment :
 
-Il distingue les fonctionnalités validées, celles configurées mais dont la validation reste incomplète, et les améliorations à poursuivre.
+- L'établissement des voisinages OSPF entre les trois sites.
+- L'état FULL des deux voisinages OSPF de R-KINSHASA.
+- L'apprentissage des réseaux distants dans la table de routage.
+- La connectivité entre certaines interfaces des sites distants.
 
-## 2. Tests de connectivité
+## 2. Validation du routage IPv6
 
-| Test | Résultat |
-|---|---|
-| Connectivité entre les sites | Testée |
-| Connectivité Internet depuis Kinshasa | Validée |
-| Connectivité Internet depuis Lubumbashi | Validée |
-| Connectivité Internet depuis Goma | Validée |
-| Routage inter-VLAN | Testé dans les laboratoires |
+Les vérifications effectuées confirment :
 
-## 3. Tests de sécurité
+- L'établissement des voisinages OSPFv3 entre les routeurs.
+- L'état FULL des voisinages OSPFv3 de R-KINSHASA.
+- La présence des préfixes IPv6 distants dans la table de routage.
+- La connectivité IPv6 vers les interfaces distantes testées.
 
-| Fonctionnalité | Résultat |
-|---|---|
-| ACL IPv4 du réseau invité | Configurées et testées sur les trois sites |
-| ACL IPv6 du réseau invité | Configurées et testées sur les trois sites |
-| Restriction des communications invitées | Testée |
+## 3. Validation de la connectivité intersites
 
-### Validation des ACL du réseau WIFI-GUEST
+Les tests ICMP suivants ont réussi depuis Kinshasa :
 
-Les ACL du réseau WIFI-GUEST ont été testées sur les trois sites. Les essais confirment le blocage des communications des clients invités vers les réseaux internes. À Kinshasa, le blocage vers le serveur 10.10.30.11 a été observé explicitement, tandis que l'accès à la destination externe simulée 203.0.113.1 a réussi. Les vérifications réalisées à Lubumbashi et Goma ont également donné le résultat attendu.
-
-**Limite :** les tests concernent les flux vérifiés dans le laboratoire Packet Tracer et ne constituent pas un audit exhaustif de toutes les règles ni une validation d'un accès Internet réel.
-
-## 4. Tests des services réseau
-
-| Service | Résultat |
-|---|---|
-| DNS centralisé | Configuré ; validation de la résolution DNS des invités à compléter |
-| DHCP centralisé | Configuré |
-| Relais DHCP IPv4 | Configuré |
-| DHCPv6 | Validation complète à poursuivre |
-| NTP | Synchronisation des routeurs distants validée |
-| Syslog | Journaux des trois routeurs reçus sur le serveur central |
-| SNMPv2c | Configuré sur les trois routeurs ; interrogation depuis une station de supervision à valider |
-| TFTP | Transfert et sauvegarde des configurations validés |
-
-## 5. Tests de sauvegarde et restauration
-
-Le serveur TFTP central utilise l'adresse IPv4 suivante :
-
-`10.10.30.14`
-
-Les trois fichiers de configuration suivants sont présents sur le serveur :
-
-- `R0-KINSHASA-config.cfg`
-- `R1-LUBUMBASHI-config.cfg`
-- `R2-GOMA-config.cfg`
-
-### Opérations effectuées
-
-- Sauvegarde des configurations des trois routeurs.
-- Vérification de la présence des fichiers sur le serveur TFTP.
-- Chargement de la configuration de Kinshasa avec `copy tftp: running-config`.
-- Vérification de la configuration chargée.
-- Sauvegarde des configurations actives dans la mémoire de démarrage avec `copy running-config startup-config`.
-
-Le chargement de la configuration de Kinshasa a retourné un résultat positif (`[OK]`).
-
-Un test complet de reprise après perte de configuration reste à réaliser.
-
-## 6. Administration et supervision
-
-Les opérations suivantes ont été effectuées :
-
-- Synchronisation horaire des routeurs distants.
-- Centralisation des journaux Syslog.
-- Configuration de la communauté SNMPv2c en lecture seule.
-- Sauvegarde des configurations sur le serveur TFTP.
-
-L'intégration de SNMP à une station de supervision reste une amélioration à réaliser.
-
-## 7. Améliorations et validations restantes
-
-Les travaux à poursuivre comprennent :
-
-- Compléter les tests de résolution DNS, notamment pour le réseau invité.
-- Approfondir la validation du DHCPv6.
-- Intégrer SNMP à une station de supervision.
-- Effectuer un test complet de restauration après perte de configuration.
-- Ajouter les captures d'écran et les sorties de commandes comme preuves techniques.
-- Compléter les tests détaillés de routage IPv4 et IPv6.
-
-## 8. Conclusion
-
-Le projet AFRITECH a permis de mettre en œuvre et de tester plusieurs mécanismes fondamentaux d'une infrastructure réseau multisite.
-
-Les résultats sont documentés progressivement afin de présenter un état technique transparent, vérifiable et fidèle aux travaux réalisés.
-
-**Projet :** AFRITECH – Enterprise Network  
-**Auteur :** Paul Kalamba
-
-## Validation NAT/PAT
-
-| Test | Résultat | État |
+| Destination | Adresse testée | Résultat |
 |---|---|---|
+| Interface distante Lubumbashi | 10.20.10.1 | Validé |
+| Interface distante Goma | 10.30.10.1 | Validé |
+| Interface IPv6 Lubumbashi | 2001:DB8:20:10::1 | Validé |
+| Interface IPv6 Goma | 2001:DB8:30:10::1 | Validé |
+
+Ces résultats valident la connectivité vers les interfaces testées, et non l'ensemble des équipements de chaque VLAN distant.
+
+## 4. Validation du NAT/PAT centralisé
+
+Le NAT/PAT centralisé est configuré sur R-KINSHASA avec surcharge (overload). Les traductions dynamiques ont été vérifiées à l'aide de la commande `show ip nat translations`.
+
 | Site | VLAN | Équipement testé | Adresse IP locale | Destination externe simulée | Adresse NAT globale | Résultat |
 |---|---|---|---|---|---|---|
 | Kinshasa | 10 – ADMIN | PC ADMIN | 10.10.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
@@ -115,4 +48,68 @@ Les résultats sont documentés progressivement afin de présenter un état tech
 | Goma | 60 – USERS | PC USERS | 10.30.60.100 | 203.0.113.1 | 200.10.10.1 | Validé |
 | Goma | 120 – WIFI-GUEST | Client Wi-Fi | 10.30.120.100 | 203.0.113.1 | 200.10.10.1 | Validé |
 
-**Bilan :** Le NAT/PAT centralisé sur R-KINSHASA a été validé depuis dix équipements répartis sur les trois sites : les VLAN ADMIN, USERS et WIFI-GUEST de chaque site, ainsi que le VLAN SERVERS à Kinshasa. Les traductions dynamiques ont été vérifiées sur le routeur central. Les tests utilisent 203.0.113.1 comme destination externe simulée et ne constituent donc pas une validation d'un accès Internet réel. Les VLAN MANAGEMENT et PRINTERS ne sont pas inclus dans ces tests.
+**Bilan :** Le NAT/PAT centralisé sur R-KINSHASA a été validé depuis dix équipements répartis sur les trois sites : les VLAN ADMIN, USERS et WIFI-GUEST de chaque site, ainsi que le VLAN SERVERS à Kinshasa. Les traductions dynamiques ont été vérifiées sur le routeur central.
+
+**Limite :** 203.0.113.1 est une destination externe simulée dans Packet Tracer. Ces tests ne constituent donc pas une validation d'un accès Internet réel. Les VLAN MANAGEMENT et PRINTERS ne sont pas inclus dans ces tests.
+
+## 5. Validation des ACL du réseau WIFI-GUEST
+
+Les ACL du réseau WIFI-GUEST ont été testées sur les trois sites.
+
+Les résultats confirment :
+
+- Le blocage des communications des clients invités vers les réseaux internes.
+- La séparation du réseau invité par rapport aux ressources internes.
+- Le maintien des flux externes autorisés dans le cadre des tests réalisés.
+
+À Kinshasa, le blocage vers le serveur `10.10.30.11` a été observé explicitement. L'accès à la destination externe simulée `203.0.113.1` a réussi.
+
+Les vérifications effectuées à Lubumbashi et Goma ont également donné le résultat attendu.
+
+**Limite :** Ces tests valident les flux vérifiés dans Packet Tracer et ne constituent pas un audit exhaustif de toutes les règles ACL.
+
+## 6. Administration et supervision
+
+Les opérations suivantes ont été effectuées :
+
+- Synchronisation horaire des routeurs distants avec le service NTP central.
+- Centralisation des journaux Syslog sur le serveur de Kinshasa.
+- Configuration de SNMPv2c avec une communauté en lecture seule sur les trois routeurs.
+- Sauvegarde des configurations des trois routeurs sur le serveur TFTP.
+- Vérification de la présence des fichiers de sauvegarde sur le serveur TFTP.
+
+**Limite :** L'intégration de SNMP à une station de supervision avec interrogation des équipements reste à réaliser.
+
+## 7. Validation des sauvegardes et restaurations TFTP
+
+Les opérations suivantes ont été effectuées :
+
+- Sauvegarde des configurations des trois routeurs sur le serveur TFTP.
+- Vérification de la présence des fichiers de configuration.
+- Chargement de la configuration de Kinshasa avec `copy tftp: running-config`.
+- Vérification de la configuration chargée.
+- Sauvegarde des configurations actives dans la mémoire de démarrage avec `copy running-config startup-config`.
+
+Le chargement de la configuration de Kinshasa a retourné un résultat positif (`[OK]`). Les configurations de démarrage des trois routeurs ont également été sauvegardées.
+
+**Limite :** Un test complet de reprise après perte de configuration reste à réaliser.
+
+## 8. Améliorations et validations restantes
+
+Les travaux à poursuivre comprennent :
+
+- Compléter les tests de résolution DNS, notamment pour le réseau invité.
+- Approfondir la validation du DHCPv6.
+- Intégrer SNMP à une station de supervision.
+- Effectuer un test complet de restauration après perte de configuration.
+- Compléter les tests détaillés de routage IPv4 et IPv6 sur les équipements terminaux.
+- Ajouter les captures d'écran et les sorties de commandes comme preuves techniques complémentaires.
+
+## 9. Conclusion
+
+Le projet AFRITECH a permis de mettre en œuvre et de tester plusieurs mécanismes fondamentaux d'une infrastructure réseau multisite : segmentation VLAN, routage inter-VLAN, routage dynamique IPv4 et IPv6, NAT/PAT, ACL, administration réseau, supervision et sauvegarde des configurations.
+
+Les résultats sont documentés progressivement afin de présenter un état technique transparent, vérifiable et fidèle aux travaux réalisés. Les fonctionnalités non entièrement validées sont identifiées comme des améliorations à poursuivre.
+
+**Projet :** AFRITECH – Enterprise Network  
+**Auteur :** Paul Kalamba
