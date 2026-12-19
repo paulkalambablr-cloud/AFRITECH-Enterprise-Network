@@ -72,3 +72,55 @@ Les résultats détaillés et les captures des commandes seront ajoutés dans la
 
 **Projet :** AFRITECH – Enterprise Network  
 **Auteur :** Paul Kalamba
+
+## Validation du NAT/PAT
+
+### Objectif
+
+Permettre aux équipements des trois sites AFRITECH d'accéder au réseau externe simulé en utilisant l'adresse WAN du routeur de Kinshasa.
+
+### Configuration NAT/PAT
+
+Le routeur R-KINSHASA utilise le mécanisme PAT (*Port Address Translation*) avec surcharge (`overload`).
+
+```cisco
+access-list 10 permit 10.10.0.0 0.0.255.255
+access-list 10 permit 10.20.0.0 0.0.255.255
+access-list 10 permit 10.30.0.0 0.0.255.255
+
+interface GigabitEthernet0/1
+ ip nat outside
+
+! Interfaces internes : VLAN et liaisons intersites
+! Elles sont configurées avec ip nat inside
+
+ip nat inside source list 10 interface GigabitEthernet0/1 overload
+```
+
+### Résultats des tests
+
+Le test a été réalisé depuis un poste du VLAN ADMIN de Kinshasa.
+
+| Élément | Résultat |
+|---|---|
+| Adresse IPv4 du PC | 10.10.10.100 |
+| Passerelle par défaut | 10.10.10.1 |
+| Adresse WAN du routeur | 200.10.10.1 |
+| Destination externe simulée | 203.0.113.1 |
+| Connectivité ICMP | 4 paquets reçus sur 4 |
+| Traductions PAT observées | 4 entrées ICMP |
+
+La commande `show ip nat translations` a confirmé la traduction de l'adresse privée `10.10.10.100` en adresse globale `200.10.10.1`.
+
+### Vérifications effectuées
+
+- `show access-lists 10` : vérification des réseaux sélectionnés.
+- `show ip nat statistics` : consultation des compteurs NAT.
+- `show ip nat translations` : observation des traductions dynamiques.
+- `ping 203.0.113.1` : test de connectivité vers le réseau externe simulé.
+
+### État de validation
+
+Le fonctionnement du NAT/PAT est validé pour le poste ADMIN de Kinshasa vers la destination externe simulée.
+
+La validation depuis les postes des sites de Lubumbashi et Goma reste à effectuer.
