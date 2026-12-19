@@ -91,3 +91,15 @@ Les résultats sont documentés progressivement afin de présenter un état tech
 
 **Projet :** AFRITECH – Enterprise Network  
 **Auteur :** Paul Kalamba
+
+## Validation NAT/PAT
+
+| Test | Résultat | État |
+|---|---|---|
+| Connectivité PC ADMIN → réseau externe simulé | 4/4 paquets reçus | Validé |
+| Traduction NAT de 10.10.10.100 vers 200.10.10.1 | 4 traductions ICMP observées | Validé |
+| Sélection des réseaux par l'ACL 10 | Trois réseaux de sites configurés | Validé |
+| NAT depuis Lubumbashi | Test non effectué | En attente |
+| NAT depuis Goma | Test non effectué | En attente |
+
+**Conclusion :** le mécanisme NAT/PAT est opérationnel pour un poste du VLAN ADMIN de Kinshasa vers le réseau externe simulé `203.0.113.0/24`. La validation depuis les deux autres sites reste à effectuer.
