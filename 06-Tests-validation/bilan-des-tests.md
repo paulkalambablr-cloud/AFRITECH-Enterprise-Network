@@ -24,6 +24,12 @@ Il distingue les fonctionnalités validées, celles configurées mais dont la va
 | ACL IPv6 du réseau invité | Configurées et testées sur les trois sites |
 | Restriction des communications invitées | Testée |
 
+### Validation des ACL du réseau WIFI-GUEST
+
+Les ACL du réseau WIFI-GUEST ont été testées sur les trois sites. Les essais confirment le blocage des communications des clients invités vers les réseaux internes. À Kinshasa, le blocage vers le serveur 10.10.30.11 a été observé explicitement, tandis que l'accès à la destination externe simulée 203.0.113.1 a réussi. Les vérifications réalisées à Lubumbashi et Goma ont également donné le résultat attendu.
+
+**Limite :** les tests concernent les flux vérifiés dans le laboratoire Packet Tracer et ne constituent pas un audit exhaustif de toutes les règles ni une validation d'un accès Internet réel.
+
 ## 4. Tests des services réseau
 
 | Service | Résultat |
@@ -96,10 +102,17 @@ Les résultats sont documentés progressivement afin de présenter un état tech
 
 | Test | Résultat | État |
 |---|---|---|
-| Site | Poste testé | Adresse IP | Accès externe simulé | Traduction NAT/PAT | Résultat |
-|---|---|---|---|---|---|
-| Kinshasa | PC ADMIN | 10.10.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
-| Lubumbashi | PC ADMIN | 10.20.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
-| Goma | PC ADMIN | 10.30.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Site | VLAN | Équipement testé | Adresse IP locale | Destination externe simulée | Adresse NAT globale | Résultat |
+|---|---|---|---|---|---|---|
+| Kinshasa | 10 – ADMIN | PC ADMIN | 10.10.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Kinshasa | 30 – SERVERS | Serveur | 10.10.30.11 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Kinshasa | 60 – USERS | PC USERS | 10.10.60.104 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Kinshasa | 120 – WIFI-GUEST | Client Wi-Fi | 10.10.120.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Lubumbashi | 10 – ADMIN | PC ADMIN | 10.20.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Lubumbashi | 60 – USERS | PC USERS | 10.20.60.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Lubumbashi | 120 – WIFI-GUEST | Client Wi-Fi | 10.20.120.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Goma | 10 – ADMIN | PC ADMIN | 10.30.10.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Goma | 60 – USERS | PC USERS | 10.30.60.100 | 203.0.113.1 | 200.10.10.1 | Validé |
+| Goma | 120 – WIFI-GUEST | Client Wi-Fi | 10.30.120.100 | 203.0.113.1 | 200.10.10.1 | Validé |
 
-**Bilan :** Le NAT/PAT centralisé sur R-KINSHASA a été testé avec succès depuis un poste ADMIN de chacun des trois sites. Les traductions dynamiques ont été vérifiées sur le routeur central. Les tests portent sur les postes ADMIN uniquement et sur une destination externe simulée.
+**Bilan :** Le NAT/PAT centralisé sur R-KINSHASA a été validé depuis dix équipements répartis sur les trois sites : les VLAN ADMIN, USERS et WIFI-GUEST de chaque site, ainsi que le VLAN SERVERS à Kinshasa. Les traductions dynamiques ont été vérifiées sur le routeur central. Les tests utilisent 203.0.113.1 comme destination externe simulée et ne constituent donc pas une validation d'un accès Internet réel. Les VLAN MANAGEMENT et PRINTERS ne sont pas inclus dans ces tests.
